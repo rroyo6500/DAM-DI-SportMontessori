@@ -1,5 +1,7 @@
 package net.rroyo.sportmontessori.model;
 
+import net.rroyo.sportmontessori.enums.CuotaTypes;
+
 public class Socio {
 
     private final int id;
@@ -7,9 +9,9 @@ public class Socio {
     private String apellidos;
     private String telefono;
     private int edad;
-    private String cuotaType;
+    private CuotaTypes cuotaType;
 
-    public Socio(int id, String nombre, String apellidos, String telefono, int edad, String cuotaType) {
+    public Socio(int id, String nombre, String apellidos, String telefono, int edad, CuotaTypes cuotaType) {
         this.id = id;
         this.nombre = nombre;
         this.apellidos = apellidos;
@@ -18,7 +20,7 @@ public class Socio {
         this.cuotaType = cuotaType;
     }
 
-    public void update(String nombre, String apellidos, String telefono, int edad, String cuotaType) {
+    public void update(String nombre, String apellidos, String telefono, int edad, CuotaTypes cuotaType) {
         this.nombre = nombre;
         this.apellidos = apellidos;
         this.telefono = telefono;
@@ -46,7 +48,7 @@ public class Socio {
         return edad;
     }
 
-    public String getCuotaType() {
+    public CuotaTypes getCuotaType() {
         return cuotaType;
     }
 

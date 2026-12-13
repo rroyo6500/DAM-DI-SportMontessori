@@ -45,7 +45,5 @@ public class SportsMontessori extends JFrame {
             contentPanel.add(tabbedPane);
         }
         add(contentPanel, BorderLayout.CENTER);
-
-        setVisible(true);
     }
 }
