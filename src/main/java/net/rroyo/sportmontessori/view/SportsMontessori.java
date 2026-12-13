@@ -1,4 +1,4 @@
-package net.rroyo.sportmontessori;
+package net.rroyo.sportmontessori.view;
 
 import net.rroyo.jutils.utils.gui.CustomFonts;
 
@@ -6,6 +6,11 @@ import javax.swing.*;
 import java.awt.*;
 
 public class SportsMontessori extends JFrame {
+
+    public final SociosPanel sociosPanel = new SociosPanel();
+    public final ReservasPanel reservasPanel = new ReservasPanel();
+    public final GraficaPanel graficaPanel = new GraficaPanel();
+    public final OcupacionPanel ocupacionPanel = new OcupacionPanel();
 
     public SportsMontessori() {
         setSize(600, 600);
@@ -32,7 +37,10 @@ public class SportsMontessori extends JFrame {
             JTabbedPane tabbedPane = new JTabbedPane(SwingConstants.TOP);
             tabbedPane.setPreferredSize(new Dimension(600, 500));
 
-
+            tabbedPane.addTab("Socios", sociosPanel);
+            tabbedPane.addTab("Actividades y Reservas", reservasPanel);
+            tabbedPane.addTab("Gráficas", graficaPanel);
+            tabbedPane.addTab("Ocupación", ocupacionPanel);
 
             contentPanel.add(tabbedPane);
         }

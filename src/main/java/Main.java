@@ -1,5 +1,5 @@
 import net.rroyo.jutils.utils.gui.CustomFonts;
-import net.rroyo.sportmontessori.SportsMontessori;
+import net.rroyo.sportmontessori.view.SportsMontessori;
 
 import java.awt.*;
 
