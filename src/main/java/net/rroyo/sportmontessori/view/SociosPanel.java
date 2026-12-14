@@ -1,7 +1,8 @@
 package net.rroyo.sportmontessori.view;
 
-import net.rroyo.jutils.utils.logging.Log;
 import net.rroyo.sportmontessori.enums.CuotaTypes;
+import net.rroyo.sportmontessori.events.EventHandler;
+import net.rroyo.sportmontessori.events.EventSocios;
 import net.rroyo.sportmontessori.model.Socio;
 import net.rroyo.sportmontessori.utils.GridBuilder;
 import net.rroyo.sportmontessori.utils.LogWindow;
@@ -9,7 +10,6 @@ import net.rroyo.sportmontessori.utils.LogWindow;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
-import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -93,19 +93,8 @@ public class SociosPanel extends JPanel {
             String edadS = getEdad();
             CuotaTypes cuotaType = getCuota();
 
-            int edad = edadS.matches("^[0-9]{1,3}$")? Integer.parseInt(edadS) : -1;
-
-            if (nombre.isEmpty()) LogWindow.warn("El campo 'Nombre' no puede estar vacio.");
-            if (apellidos.isEmpty()) LogWindow.warn("El campo 'Apellidos' no puede estar vacio");
-            if (!telefono.matches("^[0-9]{9}$")) LogWindow.
-                    warn("El campo 'Telefono' debe contener un numero de telefono valido (XXX XX XX XX)");
-            if (edad < 0 || edad > 120) LogWindow.warn("El campo 'Edad' debe contener un valor numerico valido dentro del rango (0 - 120)");
-
-            String nombreCompleto = nombre + ' ' + apellidos;
-            for (Socio s : socios) {
-                if (nombreCompleto.equals(s.toString()) || telefono.equals(s.getTelefono()))
-                    LogWindow.warn("El 'Socio' introducido ya existe.");
-            }
+            if (!checkFormCompletion(false, nombre, apellidos, telefono, edadS)) return;
+            int edad = Integer.parseInt(edadS);
 
             Socio socio = new Socio(idCounter,
                     nombre, apellidos, telefono, edad, cuotaType);
@@ -113,6 +102,8 @@ public class SociosPanel extends JPanel {
 
             socios.add(socio);
             mostrarSocios(socios);
+
+            EventHandler.send(new EventSocios("AltaSocio", this, socios));
         });
 
         bModificar.addActionListener(e -> {
@@ -124,35 +115,32 @@ public class SociosPanel extends JPanel {
             String edadS = getEdad();
             CuotaTypes cuotaType = getCuota();
 
-            int edad = edadS.matches("^[0-9]{1,3}$")? Integer.parseInt(edadS) : -1;
-
-            if (nombre.isEmpty()) return;
-            if (apellidos.isEmpty()) return;
-            if (!telefono.matches("^[0-9]{9}$")) return;
-            if (edad < 0 || edad > 120) return;
-
-            String nombreCompleto = nombre + ' ' + apellidos;
-            for (Socio s : socios) {
-                if (nombreCompleto.equals(s.toString())) return;
-                if (telefono.equals(s.getTelefono())) return;
-            }
+            if (!checkFormCompletion(true, nombre, apellidos, telefono, edadS)) return;
+            int edad = Integer.parseInt(edadS);
 
             Socio socio = new Socio(selectedSocio.getId(),
                     nombre, apellidos, telefono, edad, cuotaType);
 
+            EventHandler.send(new EventSocios("ModificarSocio", this,
+                    socios));
+
             socios.set(tabla.getSelectedRow(), socio);
             mostrarSocios(socios);
-
         });
 
         bEliminar.addActionListener(e -> {
+            EventHandler.send(new EventSocios("EliminarSocio", this,
+                    socios));
             socios.remove(tabla.getSelectedRow());
             mostrarSocios(socios);
+
         });
 
         tabla.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
-                Socio socio = socios.get(tabla.getSelectedRow());
+                int row = tabla.getSelectedRow();
+                if (row < 0) return;
+                Socio socio = socios.get(row);
                 selectedSocio = socio;
                 cargarFormulario(socio);
             }
@@ -216,5 +204,25 @@ public class SociosPanel extends JPanel {
 
     public List<Socio> getSocios() {
         return socios;
+    }
+
+    private boolean checkFormCompletion(boolean modify, String nombre, String apellidos, String telefono, String edadS) {
+        int edad = edadS.matches("^[0-9]{1,3}$")? Integer.parseInt(edadS) : -1;
+
+        if (nombre.isEmpty()) LogWindow.warn("El campo 'Nombre' no puede estar vacio.");
+        if (apellidos.isEmpty()) LogWindow.warn("El campo 'Apellidos' no puede estar vacio");
+        if (!telefono.matches("^[0-9]{9}$")) LogWindow.
+                warn("El campo 'Telefono' debe contener un numero de telefono valido (XXX XX XX XX)");
+        if (edad < 0 || edad > 120) LogWindow.warn("El campo 'Edad' debe contener un valor numerico valido dentro del rango (0 - 120)");
+
+        if (!modify) {
+            String nombreCompleto = nombre + ' ' + apellidos;
+            for (Socio s : socios) {
+                if (nombreCompleto.equals(s.toString()) || telefono.equals(s.getTelefono()))
+                    LogWindow.warn("El 'Socio' introducido ya existe.");
+            }
+        }
+
+        return true;
     }
 }

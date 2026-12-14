@@ -1,7 +1,5 @@
 package net.rroyo.sportmontessori.utils;
 
-import net.rroyo.jutils.utils.logging.Log;
-
 import javax.swing.*;
 
 public final class LogWindow {
