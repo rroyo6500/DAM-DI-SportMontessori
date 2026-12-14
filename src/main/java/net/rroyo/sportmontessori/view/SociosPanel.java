@@ -4,6 +4,7 @@ import net.rroyo.jutils.utils.logging.Log;
 import net.rroyo.sportmontessori.enums.CuotaTypes;
 import net.rroyo.sportmontessori.model.Socio;
 import net.rroyo.sportmontessori.utils.GridBuilder;
+import net.rroyo.sportmontessori.utils.LogWindow;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -94,15 +95,16 @@ public class SociosPanel extends JPanel {
 
             int edad = edadS.matches("^[0-9]{1,3}$")? Integer.parseInt(edadS) : -1;
 
-            if (nombre.isEmpty()) return;
-            if (apellidos.isEmpty()) return;
-            if (!telefono.matches("^[0-9]{9}$")) return;
-            if (edad < 0 || edad > 120) return;
+            if (nombre.isEmpty()) LogWindow.warn("El campo 'Nombre' no puede estar vacio.");
+            if (apellidos.isEmpty()) LogWindow.warn("El campo 'Apellidos' no puede estar vacio");
+            if (!telefono.matches("^[0-9]{9}$")) LogWindow.
+                    warn("El campo 'Telefono' debe contener un numero de telefono valido (XXX XX XX XX)");
+            if (edad < 0 || edad > 120) LogWindow.warn("El campo 'Edad' debe contener un valor numerico valido dentro del rango (0 - 120)");
 
             String nombreCompleto = nombre + ' ' + apellidos;
             for (Socio s : socios) {
-                if (nombreCompleto.equals(s.toString())) return;
-                if (telefono.equals(s.getTelefono())) return;
+                if (nombreCompleto.equals(s.toString()) || telefono.equals(s.getTelefono()))
+                    LogWindow.warn("El 'Socio' introducido ya existe.");
             }
 
             Socio socio = new Socio(idCounter,
