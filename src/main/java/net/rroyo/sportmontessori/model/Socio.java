@@ -52,6 +52,38 @@ public class Socio {
         return cuotaType;
     }
 
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public void setApellidos(String apellidos) {
+        this.apellidos = apellidos;
+    }
+
+    public void setTelefono(String telefono) {
+        this.telefono = telefono;
+    }
+
+    public void setEdad(int edad) {
+        this.edad = edad;
+    }
+
+    public void setCuotaType(CuotaTypes cuotaType) {
+        this.cuotaType = cuotaType;
+    }
+
+    public Object[] toArray() {
+        Object[] o = new Object[6];
+        o[0] = id;
+        o[1] = nombre;
+        o[2] = apellidos;
+        o[3] = telefono;
+        o[4] = edad;
+        o[5] = cuotaType;
+        return o;
+    }
+
+
     @Override
     public String toString() {
         return nombre + ' ' + apellidos;

@@ -1,9 +1,12 @@
 package net.rroyo.sportmontessori.view;
 
 import net.rroyo.jutils.utils.gui.CustomFonts;
+import net.rroyo.sportmontessori.enums.CuotaTypes;
+import net.rroyo.sportmontessori.model.Socio;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.List;
 
 public class SportsMontessori extends JFrame {
 
@@ -12,10 +15,12 @@ public class SportsMontessori extends JFrame {
     public final GraficaPanel graficaPanel = new GraficaPanel();
     public final OcupacionPanel ocupacionPanel = new OcupacionPanel();
 
+    private final List<Socio> socios = sociosPanel.getSocios();
+
     public SportsMontessori() {
         setSize(600, 600);
         setLocationRelativeTo(null);
-
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
 
         JPanel titlePanel = new JPanel();

@@ -1,5 +1,6 @@
 package net.rroyo.sportmontessori.view;
 
+import net.rroyo.jutils.utils.logging.Log;
 import net.rroyo.sportmontessori.enums.CuotaTypes;
 import net.rroyo.sportmontessori.model.Socio;
 import net.rroyo.sportmontessori.utils.GridBuilder;
@@ -7,9 +8,15 @@ import net.rroyo.sportmontessori.utils.GridBuilder;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.awt.event.ActionListener;
+import java.util.ArrayList;
 import java.util.List;
 
 public class SociosPanel extends JPanel {
+
+    private int idCounter = 0;
+    private final List<Socio> socios = new ArrayList<>();
+    private Socio selectedSocio = null;
 
     private final JTextField fNombre = new JTextField(20);
     private final JTextField fApellidos = new JTextField(40);
@@ -23,7 +30,7 @@ public class SociosPanel extends JPanel {
     private final JButton bLimpiar = new JButton("Limpiar Campos");
 
     private final DefaultTableModel dtm = new DefaultTableModel(
-            new String[]{"Nombre", "Apellidos", "Teléfono", "Edad", "Cuota"},
+            new String[]{"ID", "Nombre", "Apellidos", "Teléfono", "Edad", "Cuota"},
             0
     ) {
         @Override
@@ -38,34 +45,34 @@ public class SociosPanel extends JPanel {
 
         JPanel formPanel  = new JPanel();
         formPanel.setBorder(BorderFactory.createTitledBorder("Formulario de Socios"));
-        GridBuilder gb = new GridBuilder(formPanel, 6, 4);
+        GridBuilder gb = new GridBuilder(formPanel, 10, 4);
         gb.getConstraints().fill = GridBagConstraints.HORIZONTAL;
         gb.getConstraints().insets = new Insets(5, 5, 5, 5);
         gb.getConstraints().anchor = GridBagConstraints.WEST;
         {
 
             gb.add(new JLabel("Nombre:"), 0, 0);
-            gb.add(fNombre, 1, 0, 2, 1);
+            gb.add(fNombre, 1, 0, 4, 1);
 
-            gb.add(new JLabel("Apellidos:"), 3, 0);
-            gb.add(fApellidos, 4, 0, 2, 1);
+            gb.add(new JLabel("Apellidos:"), 5, 0);
+            gb.add(fApellidos, 6, 0, 4, 1);
 
             gb.add(new JLabel("Teléfono:"), 0, 1);
-            gb.add(fTelefono, 1, 1, 2, 1);
+            gb.add(fTelefono, 1, 1, 4, 1);
 
-            gb.add(new JLabel("Edad:"), 2, 1);
-            gb.add(fEdad, 3, 1, 2, 1);
+            gb.add(new JLabel("Edad:"), 5, 1);
+            gb.add(fEdad, 6, 1, 4, 1);
 
-            gb.add(new JLabel("Cuota:"), 0, 2);
-            gb.add(cbCuota, 1,2 ,2 ,1);
+            gb.add(new JLabel("Cuota:"), 0, 2, 2, 1);
+            gb.add(cbCuota, 2,2 ,8 ,1);
 
-            JPanel botones = new JPanel(new FlowLayout(FlowLayout.LEFT));
+            JPanel botones = new JPanel(new FlowLayout(FlowLayout.CENTER));
 
             botones.add(bAlta);
             botones.add(bModificar);
             botones.add(bEliminar);
             botones.add(bLimpiar);
-            gb.add(botones, 0, 3, 4, 1);
+            gb.add(botones, 0, 3, 10, 1);
 
             tabla.setSelectionMode(ListSelectionModel.SINGLE_INTERVAL_SELECTION);
             tabla.setFillsViewportHeight(true);
@@ -74,65 +81,119 @@ public class SociosPanel extends JPanel {
             add(new JScrollPane(tabla), BorderLayout.CENTER);
         }
 
+        init();
     }
 
+    private void init() {
+        bAlta.addActionListener(e -> {
+            String nombre = getNombre();
+            String apellidos = getApellidos();
+            String telefono = getTelefono();
+            String edadS = getEdad();
+            CuotaTypes cuotaType = getCuota();
 
-    public String getfNombre() {
+            int edad = edadS.matches("^[0-9]{1,3}$")? Integer.parseInt(edadS) : -1;
+
+            if (nombre.isEmpty()) return;
+            if (apellidos.isEmpty()) return;
+            if (!telefono.matches("^[0-9]{9}$")) return;
+            if (edad < 0 || edad > 120) return;
+
+            String nombreCompleto = nombre + ' ' + apellidos;
+            for (Socio s : socios) {
+                if (nombreCompleto.equals(s.toString())) return;
+                if (telefono.equals(s.getTelefono())) return;
+            }
+
+            Socio socio = new Socio(idCounter,
+                    nombre, apellidos, telefono, edad, cuotaType);
+            idCounter++;
+
+            socios.add(socio);
+            mostrarSocios(socios);
+        });
+
+        bModificar.addActionListener(e -> {
+            if (selectedSocio == null) return;
+
+            String nombre = getNombre();
+            String apellidos = getApellidos();
+            String telefono = getTelefono();
+            String edadS = getEdad();
+            CuotaTypes cuotaType = getCuota();
+
+            int edad = edadS.matches("^[0-9]{1,3}$")? Integer.parseInt(edadS) : -1;
+
+            if (nombre.isEmpty()) return;
+            if (apellidos.isEmpty()) return;
+            if (!telefono.matches("^[0-9]{9}$")) return;
+            if (edad < 0 || edad > 120) return;
+
+            String nombreCompleto = nombre + ' ' + apellidos;
+            for (Socio s : socios) {
+                if (nombreCompleto.equals(s.toString())) return;
+                if (telefono.equals(s.getTelefono())) return;
+            }
+
+            Socio socio = new Socio(selectedSocio.getId(),
+                    nombre, apellidos, telefono, edad, cuotaType);
+
+            socios.set(tabla.getSelectedRow(), socio);
+            mostrarSocios(socios);
+
+        });
+
+        bEliminar.addActionListener(e -> {
+            socios.remove(tabla.getSelectedRow());
+            mostrarSocios(socios);
+        });
+
+        tabla.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                Socio socio = socios.get(tabla.getSelectedRow());
+                selectedSocio = socio;
+                cargarFormulario(socio);
+            }
+        });
+
+        bLimpiar.addActionListener(e -> {
+            limpiarFormulario();
+        });
+    }
+
+    private String getNombre() {
         return fNombre.getText().trim();
     }
 
-    public String getApellidos() {
+    private String getApellidos() {
         return fApellidos.getText().trim();
     }
 
-    public String getTelefono() {
+    private String getTelefono() {
         return fTelefono.getText().trim();
     }
 
-    public String getEdad() {
+    private String getEdad() {
         return fEdad.getText().trim();
     }
 
-    public CuotaTypes getCuota() {
+    private CuotaTypes getCuota() {
         return (CuotaTypes) cbCuota.getSelectedItem();
     }
 
-    public JButton getAltaButton() {
-        return bAlta;
+    public void mostrarSocios() {
+        mostrarSocios(socios);
     }
 
-    public JButton getModificarButton() {
-        return bModificar;
-    }
-
-    public JButton getEliminarButton() {
-        return bEliminar;
-    }
-
-    public JTable getTabla() {
-        return tabla;
-    }
-
-    public int getSocioSeleccionadoId() {
-        int fila = tabla.getSelectedRow();
-        if (fila < 0) return -1;
-
-        fila = tabla.convertRowIndexToModel(fila);
-        return (int) dtm.getValueAt(fila, 0);
-    }
-
-    public void mostrarSocios(List<Socio> socios) {
+    private void mostrarSocios(List<Socio> socios) {
         dtm.setRowCount(0);
 
         for (Socio socio : socios) {
-            dtm.addRow(new Object[]{
-                    socio.getId(), socio.getNombre(), socio.getApellidos(),
-                    socio.getTelefono(), socio.getEdad(), socio.getCuotaType()
-            });
+            dtm.addRow(socio.toArray());
         }
     }
 
-    public void cargarFormulario(Socio socio) {
+    private void cargarFormulario(Socio socio) {
         if (socio == null) return;
 
         fNombre.setText(socio.getNombre());
@@ -149,5 +210,9 @@ public class SociosPanel extends JPanel {
         fEdad.setText("");
         cbCuota.setSelectedIndex(0);
         tabla.clearSelection();
+    }
+
+    public List<Socio> getSocios() {
+        return socios;
     }
 }
